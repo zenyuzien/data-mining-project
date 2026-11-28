@@ -1,4 +1,4 @@
-"""Evaluation of the two-stream EfficientNet-B0 (SLO + OCT fundus, probability average). Images only."""
+"""Evaluation of the best model: curves, fold AUCs with bootstrap CIs, race and subgroup tables, data-size, shuffled labels."""
 import json, numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -15,7 +15,7 @@ def boot(yy, p, n=500):
         if yy[i].min() != yy[i].max(): v.append(auc(yy[i], p[i]))
     return np.percentile(v, [2.5, 97.5])
 out = {}
-# curves -> over/underfit
+# train/validation curves (overfitting check)
 fig, ax = plt.subplots(1, 2, figsize=(6.5, 1.7), sharey=True)
 for k, E in enumerate([15, 30]):
     for m, ls in zip(M, ["-", "--"]):
@@ -35,7 +35,7 @@ for E in [15, 30]:
             val_best=np.mean([j["val_auc"] for j in js]), test=np.mean([j["auc"] for j in js]),
             best_epoch=np.mean([j["best_epoch"] for j in js]))
 out["fit"] = fit
-# per-fold fused test predictions
+# SLO + OCT average per fold
 res = {}
 for E in [15, 30]:
     P = []; TH = []
@@ -46,7 +46,7 @@ for E in [15, 30]:
     P = np.array(P)
     aucs = [auc(y, p) for p in P]
     d = dict(auc_mean=np.mean(aucs), auc_std=np.std(aucs), per_modality={m: np.mean([J(f"fin_cv{E}_{m}_f{f}")["auc"] for f in range(5)]) for m in M})
-    # CI: bootstrap test set, average over the 5 fold models
+    # CI: bootstrap over the test set, averaged over the 5 fold models
     bs = []
     for _ in range(500):
         i = rng.integers(0, len(y), len(y))
@@ -76,7 +76,7 @@ for E in [15, 30]:
     for lo, hi in [(0, 50), (50, 65), (65, 75), (75, 200)]: stats((age >= lo) & (age < hi), f"age {lo}-{hi}")
     for g in ["asian", "black", "white"]:
         for s in ["female", "male"]: stats((race == g) & (te["gender"].values == s), f"{g} {s}")
-    # image brightness quartiles (mean OCT pixel value)
+    # brightness quartiles (mean OCT pixel value)
     _, To = common.load_images(te, "testing"); br = To.reshape(len(To), -1).mean(1)
     q = np.percentile(br, [0, 25, 50, 75, 100])
     for k in range(4): stats((br >= q[k]) & (br <= q[k + 1]), f"brightness Q{k + 1}")
@@ -85,7 +85,7 @@ for E in [15, 30]:
     d["gap_max_min"] = max(ra) - min(ra)
     res[E] = d
 out["cv"] = res
-# data size
+# data-size test
 fr = {}
 for f in [0.25, 0.5, 0.75]:
     v = []
@@ -94,7 +94,7 @@ for f in [0.25, 0.5, 0.75]:
     fr[f] = (np.mean(v), np.std(v))
 fr[1.0] = (res[15]["auc_mean"], res[15]["auc_std"])
 out["frac"] = fr
-# shuffled label control
+# shuffled-label control
 zs = [Z(f"fin_shuf_{m}_s0") for m in M]
 out["shuffle"] = dict(auc=auc(y, (zs[0]["p_test"] + zs[1]["p_test"]) / 2), slo=auc(y, zs[0]["p_test"]), oct=auc(y, zs[1]["p_test"]))
 json.dump(out, open("final_analysis.json", "w"), indent=1, default=float)

@@ -61,7 +61,7 @@ def save_run(name, y_val, p_val, y_test, p_test, race_test, extra=None):
     thr = youden_threshold(y_val, p_val)
     r = evaluate(y_test, p_test, race_test, thr)
     r.update(name=name, threshold=thr, val_auc=roc_auc_score(y_val, p_val), **(extra or {}))
-    np.savez(os.path.join(OUT, f"{name}.npz"), p_val=p_val, p_test=p_test, y_val=y_val, y_test=y_test)
+    np.savez(os.path.join(OUT, f"{name}.npz"), p_val=p_val, p_test=p_test, y_val=y_val, y_test=y_test, race_test=np.asarray(race_test).astype(str))
     json.dump(r, open(os.path.join(OUT, f"{name}.json"), "w"), indent=1)
     print(json.dumps(r), flush=True)
     return r

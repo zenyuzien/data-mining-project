@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every baseline sequentially; a failure does not stop the rest. Then builds results.md.
+# Baselines: ResNet-18 and EfficientNet-B0 on SLO, OCT, and fused; a failure does not stop the rest.
 cd "$(dirname "$0")"
 PY=${PY:-python}
 for arch in resnet18 efficientnet_b0; do
