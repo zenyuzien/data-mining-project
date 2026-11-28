@@ -4,9 +4,7 @@ import os
 
 import common
 
-ROWS = [("Numeric data", [("Logistic Regression (with MD)", "numeric_lr"), ("XGBoost (with MD)", "numeric_xgb"),
-                         ("Logistic Regression (without MD)", "numeric_lr_nomd"), ("XGBoost (without MD)", "numeric_xgb_nomd")]),
-        ("SLO images", [("ResNet-18", "slo_resnet18"), ("EfficientNet-B0", "slo_efficientnet_b0")]),
+ROWS = [("SLO images", [("ResNet-18", "slo_resnet18"), ("EfficientNet-B0", "slo_efficientnet_b0")]),
         ("OCT images", [("ResNet-18", "oct_resnet18"), ("EfficientNet-B0", "oct_efficientnet_b0")]),
         ("SLO + OCT fusion", [("Probability Averaging (ResNet-18)", "avg_resnet18"),
                               ("Probability Averaging (EfficientNet-B0)", "avg_efficientnet_b0"),

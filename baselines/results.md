@@ -1,9 +1,5 @@
 | Input | Model | AUC | Sensitivity | Specificity | AUC Asian | AUC Black | AUC White |
 |---|---|---|---|---|---|---|---|
-| Numeric data | Logistic Regression (with MD) | 1.000 | 0.993 | 1.000 | 1.000 | 1.000 | 1.000 |
-| Numeric data | XGBoost (with MD) | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
-| Numeric data | Logistic Regression (without MD) | 0.659 | 0.517 | 0.749 | 0.658 | 0.662 | 0.622 |
-| Numeric data | XGBoost (without MD) | 0.662 | 0.508 | 0.742 | 0.634 | 0.687 | 0.626 |
 | SLO images | ResNet-18 | 0.749 | 0.645 | 0.740 | 0.726 | 0.754 | 0.746 |
 | SLO images | EfficientNet-B0 | 0.768 | 0.627 | 0.768 | 0.774 | 0.764 | 0.765 |
 | OCT images | ResNet-18 | 0.760 | 0.632 | 0.762 | 0.789 | 0.778 | 0.745 |
